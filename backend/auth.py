@@ -77,7 +77,7 @@ CurrentUser = Annotated[sqlite3.Row, Depends(get_current_user)]
 
 
 @router.post("/register", status_code=201)
-def register(data: Credentials, db: DB) -> dict[str, str]:
+def register(data: Credentials, db: DB) -> None:
     # encrypt password
     hashed = bcrypt.hashpw(data.password.encode(), bcrypt.gensalt()).decode()
     try:
@@ -86,11 +86,10 @@ def register(data: Credentials, db: DB) -> dict[str, str]:
         db.commit()
     except sqlite3.IntegrityError:
         raise HTTPException(status_code=400, detail="Username already used") from None
-    return {"message": "Account created"}
 
 
 @router.post("/login")
-def login(data: Credentials, db: DB) -> dict[str, str]:
+def login(data: Credentials, db: DB) -> None:
     # get the user in DB to check
     user = db.execute("SELECT * FROM users WHERE username= ?", (data.username,)).fetchone()
     # check

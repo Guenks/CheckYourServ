@@ -40,17 +40,15 @@ with sqlite3.connect("app.db") as conn:
 # when added to DB
 class ServerIn(BaseModel):
     name: str = Field(min_length=1, max_length=50)
-    # IP or DNS -> No "?" or "/" to not alter with the API call to mcserverstatus
+    # IP or DNS -> No "?" or "/" stringto not alter with the API call to mcserverstatus
     address: Annotated[str, Field(min_length=1, max_length=253, pattern=ADDRESS_PATTERN)]
     edition: Literal["java", "bedrock"] = "java"
 
 
 # when retrieved from DB
-class ServerOut(BaseModel):
+class ServerOut(ServerIn):
     id: int
-    address: str
-    name: str
-    edition: Literal["java", "bedrock"]
+
 
 
 def fetch_status(address: str, edition: str) -> dict[str, Any]:
