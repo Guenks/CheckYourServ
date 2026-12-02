@@ -21,14 +21,13 @@ HEADERS = {"User-Agent": "CheckYourServ"}
 ADDRESS_PATTERN = r"^[A-Za-z0-9.:\-\[\]]+$"
 
 
-
 # Class for servers
 
 
 # when added to DB
 class ServerIn(BaseModel):
     name: str = Field(min_length=1, max_length=50)
-    # IP or DNS -> No "?" or "/" stringto not alter with the API call to mcserverstatus
+    # IP or DNS -> No "?" or "/" string to not alter with the API call to mcserverstatus
     address: Annotated[str, Field(min_length=1, max_length=253, pattern=ADDRESS_PATTERN)]
     edition: Literal["java", "bedrock"] = "java"
 
@@ -36,7 +35,6 @@ class ServerIn(BaseModel):
 # when retrieved from DB
 class ServerOut(ServerIn):
     id: int
-
 
 
 def fetch_status(address: str, edition: str) -> dict[str, Any]:

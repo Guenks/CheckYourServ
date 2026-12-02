@@ -1,4 +1,5 @@
 import os
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Annotated, Any, Literal
 
@@ -11,18 +12,20 @@ from database import init_db
 from my_servers import ADDRESS_PATTERN, fetch_status
 from my_servers import router as servers_router
 
+
 @asynccontextmanager
-async def lifespan(_:FastAPI):
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     init_db()
     yield
+
 
 app = FastAPI(lifespan=lifespan)
 # other routes
 app.include_router(auth_router)
 app.include_router(servers_router)
 
-#authorized origins
-origins = os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") #default port for Vite
+# authorized origins
+origins = os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")  # default port for Vite
 
 # CORS (to debug with call in navigator)
 app.add_middleware(

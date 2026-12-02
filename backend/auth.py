@@ -1,6 +1,5 @@
 import os
 import sqlite3
-from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any
 
@@ -18,8 +17,6 @@ TOKEN_EXPIRE_MINUTES = 60
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])  # used only if the path start with "auth"
 security = HTTPBearer()
-
-
 
 
 # class for python code
@@ -73,7 +70,7 @@ def register(data: Credentials, db: DB) -> None:
 
 
 @router.post("/login")
-def login(data: Credentials, db: DB) -> None:
+def login(data: Credentials, db: DB) -> dict[str, str]:
     # get the user in DB to check
     user = db.execute("SELECT * FROM users WHERE username= ?", (data.username,)).fetchone()
     # check
