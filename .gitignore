@@ -41,4 +41,7 @@ __screenshots__/
 #venv
 backend/venv
 
+#Data and secrets
+data/
+*.db
 .env
