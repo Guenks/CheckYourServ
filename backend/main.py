@@ -28,7 +28,7 @@ def hello() -> dict[str, str]:
 
 
 @app.get("/api/servers/{address}")
-def getServerInfo(
+def get_server_info(
     address: Annotated[str, Field(min_length=1, max_length=253, pattern=ADDRESS_PATTERN)],
     edition: Literal["java", "bedrock"] = "java",
 ) -> Any:
