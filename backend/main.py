@@ -1,3 +1,6 @@
+import os
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Annotated, Any, Literal
 
 from fastapi import FastAPI
@@ -5,18 +8,29 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import Field
 
 from auth import router as auth_router
+from database import init_db
 from my_servers import ADDRESS_PATTERN, fetch_status
 from my_servers import router as servers_router
 
-app = FastAPI()
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    init_db()
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
 # other routes
 app.include_router(auth_router)
 app.include_router(servers_router)
 
+# authorized origins
+origins = os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")  # default port for Vite
+
 # CORS (to debug with call in navigator)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],  # default port for Vite
+    allow_origins=origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )
