@@ -1,3 +1,4 @@
+import os
 import sqlite3
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
@@ -9,7 +10,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 
-DB_KEY = "keyToChange"
+from database import DB
+
+SECRET_KEY = os.environ["SECRET_KEY"]
 ALGORITHM = "HS256"
 TOKEN_EXPIRE_MINUTES = 60
 
@@ -17,24 +20,6 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])  # used only if the path s
 security = HTTPBearer()
 
 
-def get_db() -> Iterator[sqlite3.Connection]:
-    conn = sqlite3.connect("app.db", check_same_thread=False)
-    conn.row_factory = sqlite3.Row
-    try:
-        yield conn
-    finally:
-        conn.close()
-
-
-# Def BDD #
-with sqlite3.connect("app.db") as conn:
-    conn.execute(
-        """CREATE TABLE IF NOT EXISTS users(
-               id INTEGER PRIMARY KEY AUTOINCREMENT,
-               username TEXT UNIQUE NOT NULL,
-               password_hash TEXT NOT NULL
-           )"""
-    )
 
 
 # class for python code
@@ -51,17 +36,16 @@ class UserOut(BaseModel):
 # token to identify easier the user connected
 def create_token(user_id: int) -> str:
     expire = datetime.now(UTC) + timedelta(minutes=TOKEN_EXPIRE_MINUTES)
-    return jwt.encode({"sub": str(user_id), "exp": expire}, DB_KEY, algorithm=ALGORITHM)
+    return jwt.encode({"sub": str(user_id), "exp": expire}, SECRET_KEY, algorithm=ALGORITHM)
 
 
 # to not have to call a function in parameter (injector for fastAPI, but not liked by Ruff)
-DB = Annotated[sqlite3.Connection, Depends(get_db)]
 Creds = Annotated[HTTPAuthorizationCredentials, Depends(security)]
 
 
 def get_current_user(db: DB, creds: Creds) -> sqlite3.Cursor | Any:
     try:
-        payload = jwt.decode(creds.credentials, DB_KEY, algorithms=[ALGORITHM])
+        payload = jwt.decode(creds.credentials, SECRET_KEY, algorithms=[ALGORITHM])
         user_id = int(payload["sub"])
     except (jwt.InvalidTokenError, KeyError, ValueError):
         raise HTTPException(status_code=401, detail="Invalid or expired token") from None

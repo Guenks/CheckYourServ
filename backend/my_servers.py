@@ -6,7 +6,8 @@ import httpx
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from auth import DB, CurrentUser
+from auth import CurrentUser
+from database import DB
 
 router = APIRouter(prefix="/api/my-servers", tags=["my-servers"])
 
@@ -19,19 +20,6 @@ HEADERS = {"User-Agent": "CheckYourServ"}
 # Check url or IP pattern
 ADDRESS_PATTERN = r"^[A-Za-z0-9.:\-\[\]]+$"
 
-
-# Create table
-with sqlite3.connect("app.db") as conn:
-    conn.execute(
-        """CREATE TABLE IF NOT EXISTS servers(
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id INTEGER NOT NULL REFERENCES users(id),
-            address TEXT NOT NULL,
-            name TEXT NOT NULL,
-            edition TEXT NOT NULL CHECK (edition IN ('java', 'bedrock')),
-            UNIQUE(user_id,address,edition)
-            )"""
-    )
 
 
 # Class for servers
