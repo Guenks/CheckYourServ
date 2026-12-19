@@ -10,6 +10,10 @@ The web app is available here : https://checkyourserv.guenks-serveur.fr/
 - **Database:** SQLite (stored in an external volume)
 - **Deployment:** Docker Compose
 
+## External Tools (for extra points)
+
+- [McServerStatus API](https://api.mcsrvstat.us/) main API to get minecraft server's information
+
 # Local Deployment (Docker)
 
 ## Prerequisites
