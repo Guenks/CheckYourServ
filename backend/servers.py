@@ -1,5 +1,5 @@
 import sqlite3
-from typing import Annotated, Any, Literal
+from typing import Annotated, Literal
 from urllib.parse import quote
 
 import httpx
@@ -37,7 +37,53 @@ class ServerOut(ServerIn):
     id: int
 
 
-def fetch_status(address: str, edition: str) -> dict[str, Any]:
+# Classes for server status
+
+
+class Player(BaseModel):
+    name: str
+    uuid: str | None = None
+
+
+class Players(BaseModel):
+    online: int = 0
+    max: int = 0
+    player_list: list[Player] | None = Field(default=None, alias="list")
+
+
+class Motd(BaseModel):
+    raw: list[str] = []
+    clean: list[str] = []
+    html: list[str] = []
+
+
+class Protocol(BaseModel):
+    version: int | None = None
+    name: str | None = None
+
+
+class NamedVersion(BaseModel):  # plugins and mods -> They have the same structure
+    name: str
+    version: str | None = None
+
+
+class ServerStatus(BaseModel):
+    online: bool
+    ip: str | None = None
+    port: int | str | None = None
+    hostname: str | None = None
+    version: str | None = None
+    protocol: Protocol | None = None
+    icon: str | None = None
+    software: str | None = None
+    gamemode: str | None = None
+    motd: Motd | None = None
+    players: Players | None = None
+    plugins: list[NamedVersion] | None = None
+    mods: list[NamedVersion] | None = None
+
+
+def fetch_status(address: str, edition: str) -> ServerStatus:
     """Get server status with an address and its edition"""
     # get final URL
     if edition == "bedrock":
@@ -50,22 +96,12 @@ def fetch_status(address: str, edition: str) -> dict[str, Any]:
         with httpx.Client(timeout=10, headers=HEADERS) as client:
             res = client.get(url)
             res.raise_for_status()  # get error if their one
-            data: dict[str, Any] = res.json()
+            return ServerStatus.model_validate(res.json())
     except (httpx.HTTPError, ValueError):
         raise HTTPException(status_code=502, detail="Status API unreachable") from None
 
-    return data
-
 
 # API CALL #
-
-
-@router.get("/{address}")
-def get_server_info(
-    address: Annotated[str, Field(min_length=1, max_length=253, pattern=ADDRESS_PATTERN)],
-    edition: Literal["java", "bedrock"] = "java",
-) -> Any:
-    return fetch_status(address, edition)
 
 
 # get all user's servers
@@ -106,8 +142,9 @@ def delete_server(server_id: int, user: CurrentUser, db: DB) -> None:
 
 
 # get server status
-@router.get("/{server_id}/status")
-def server_status(server_id: int, user: CurrentUser, db: DB) -> dict[str, Any]:
+@router.get("/{server_id}/status", response_model_exclude_none=True)
+def server_status(server_id: int, user: CurrentUser, db: DB) -> ServerStatus:
+    """Get the status of a server in user's list"""
     row = db.execute(
         "SELECT address, edition FROM servers WHERE id = ? AND user_id = ?",
         (server_id, user["id"]),
@@ -115,3 +152,13 @@ def server_status(server_id: int, user: CurrentUser, db: DB) -> dict[str, Any]:
     if not row:
         raise HTTPException(status_code=404, detail="Server not found")
     return fetch_status(row["address"], row["edition"])
+
+
+# Get a server status with its address
+@router.get("/{address}")
+def get_server_info(
+    address: Annotated[str, Field(min_length=1, max_length=253, pattern=ADDRESS_PATTERN)],
+    edition: Literal["java", "bedrock"] = "java",
+) -> ServerStatus:
+    """Get a server's status with its address"""
+    return fetch_status(address, edition)

@@ -25,7 +25,7 @@ const error = ref("")
 const showDirectCheck = ref(false)
 
 async function api(path, options = {}) {
-  const res = await fetch(`/api/my-servers${path}`, {
+  const res = await fetch(`/api/servers${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
