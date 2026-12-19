@@ -25,7 +25,7 @@ const error = ref("")
 const showDirectCheck = ref(false)
 
 async function api(path, options = {}) {
-  const res = await fetch(`/api/my-servers${path}`, {
+  const res = await fetch(`/api/servers${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
@@ -238,7 +238,7 @@ onMounted(() => {
 
 <style scoped>
 .overlay-check {
-  width: min(100%, 560px);
+  width: min(100%, 1400px);
   margin-block: auto; /* vertical centering, same trick as .mc-form */
 }
 
