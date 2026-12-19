@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from auth import CurrentUser
 from database import DB
 
-router = APIRouter(prefix="/api/my-servers", tags=["my-servers"])
+router = APIRouter(prefix="/api/servers", tags=["servers"])
 
 # External API link to mcserverstatus
 API_BASE = "https://api.mcsrvstat.us"
@@ -58,6 +58,14 @@ def fetch_status(address: str, edition: str) -> dict[str, Any]:
 
 
 # API CALL #
+
+
+@router.get("/{address}")
+def get_server_info(
+    address: Annotated[str, Field(min_length=1, max_length=253, pattern=ADDRESS_PATTERN)],
+    edition: Literal["java", "bedrock"] = "java",
+) -> Any:
+    return fetch_status(address, edition)
 
 
 # get all user's servers
