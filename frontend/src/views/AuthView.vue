@@ -25,7 +25,6 @@ async function post(path) {
 
   //get data
   const data = await res.json().catch(() => ({}))
-  console.log(data)
   if (!res.ok) {
     //Error details are either just a string or a list of errors
     throw new Error(typeof data.detail === "string" ? data.detail : `Error ${res.status}`)
