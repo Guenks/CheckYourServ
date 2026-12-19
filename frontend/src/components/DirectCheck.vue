@@ -74,7 +74,7 @@ function cancel() {
       <button type="button" @click="cancel">Cancel</button>
 
       <p v-if="error" style="color: #ff5555; text-align: center">{{ error }}</p>
-      <ServerDetails v-if="result" :status="result" />
     </form>
+    <ServerDetails v-if="result" :status="result" />
   </section>
 </template>

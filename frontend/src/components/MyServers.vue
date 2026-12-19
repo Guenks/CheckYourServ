@@ -238,7 +238,7 @@ onMounted(() => {
 
 <style scoped>
 .overlay-check {
-  width: min(100%, 560px);
+  width: min(100%, 1400px);
   margin-block: auto; /* vertical centering, same trick as .mc-form */
 }
 
