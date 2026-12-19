@@ -46,3 +46,16 @@ onMounted(loadUser)
     <button type="button" @click="router.push('/auth')">Log in / Register</button>
   </div>
 </template>
+
+<style scoped>
+.status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.status p {
+  margin: 0;
+}
+</style>
