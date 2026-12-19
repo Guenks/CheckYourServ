@@ -1,0 +1,23 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - main
+
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    steps:
+      - name : Pull and restart
+        run: |
+          cd /opt/CheckYourServ
+          git fetch origin main
+          git reset --hard origin/main
+          docker compose up --build -d
+          docker image prune -f
