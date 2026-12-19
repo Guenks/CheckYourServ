@@ -28,10 +28,13 @@ const address = computed(() => {
       </p>
 
       <template v-if="online">
-        <div v-if="showMotd && lines.length" class="motd-box">
+        <div v-if="icon || (showMotd && lines.length)" class="header">
           <img v-if="iconOf(status)" class="icon" :src="iconOf(status)" alt="" />
           <div v-else class="icon fallback">?</div>
-          <div v-for="(line, i) in lines" :key="i" class="motd" v-html="line" />
+
+          <div v-if="showMotd && lines.length" class="motd-box">
+            <div v-for="(line, i) in lines" :key="i" class="motd" v-html="line" />
+          </div>
         </div>
 
         <dl>
@@ -76,16 +79,31 @@ const address = computed(() => {
   margin: 0 0 0.4rem;
 }
 
-.motd-box {
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
   margin-bottom: 0.5rem;
+}
+
+.icon {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+}
+
+.motd-box {
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
   padding: 0.25rem 0.5rem;
   background: #000;
 }
 
 .motd {
   white-space: pre;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.15;
 }
 
 dl {
