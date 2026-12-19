@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, ref } from "vue"
 import { useAuth } from "@/composables/useAuth.js"
+import router from "@/router/index.js"
 
 //imported
 const { token, clearToken } = useAuth()
@@ -41,5 +42,20 @@ onMounted(loadUser)
     </p>
     <button type="button" @click="logout">Log out</button>
   </div>
-  <RouterLink v-else to="/auth">Log in / Register</RouterLink>
+  <div v-else class="status">
+    <button type="button" @click="router.push('/auth')">Log in / Register</button>
+  </div>
 </template>
+
+<style scoped>
+.status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.status p {
+  margin: 0;
+}
+</style>
