@@ -1,6 +1,8 @@
 # CheckYourServ
 A web app that lets you check the status of Minecraft servers: your own, your favorites, and other
 
+The web app is available here : https://checkyourserv.guenks-serveur.fr/
+
 ## Tech stack
 
 - **Frontend:** Vue.js (served by Nginx in production)
@@ -8,7 +10,11 @@ A web app that lets you check the status of Minecraft servers: your own, your fa
 - **Database:** SQLite (stored in an external volume)
 - **Deployment:** Docker Compose
 
-# Deployment (Docker)
+## External Tools (for extra points)
+
+- [McServerStatus API](https://api.mcsrvstat.us/) main API to get minecraft server's information
+
+# Local Deployment (Docker)
 
 ## Prerequisites
 
@@ -50,7 +56,7 @@ cp .env.example .env
 3. Edit `.env` and set a real secret key:
 
 ```bash
-python -c "import secrets; print(secrets.token_hex(32))"
+python3 -c "import secrets; print(secrets.token_hex(32))"
 ```
 
 | Variable        | Description                                                                 |

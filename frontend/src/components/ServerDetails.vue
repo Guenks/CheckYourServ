@@ -11,6 +11,8 @@ const props = defineProps({
 const online = computed(() => !!props.status?.online && !props.status?.error)
 const lines = computed(() => motdLines(props.status))
 const players = computed(() => props.status?.players)
+const modCount = computed(() => props.status?.mods?.length ?? 0)
+const pluginCount = computed(() => props.status?.plugins?.length ?? 0)
 
 const address = computed(() => {
   const s = props.status
@@ -57,6 +59,16 @@ const address = computed(() => {
           <template v-if="address">
             <dt>Address</dt>
             <dd>{{ address }}</dd>
+          </template>
+
+          <template v-if="status.mods">
+            <dt>Mods</dt>
+            <dd>{{ `${modCount} mod${modCount > 1 ? "s" : ""}` }}</dd>
+          </template>
+
+          <template v-if="status.plugins">
+            <dt>Plugins</dt>
+            <dd>{{ `${pluginCount} plugin${pluginCount > 1 ? "s" : ""}` }}</dd>
           </template>
         </dl>
       </template>
